@@ -9,6 +9,7 @@ const SELECTORS = {
   orderInfoLink: 'a[he-click="order_info"]',
   reviewContainer: ".c14x9pna",
   reviewDate: ".c14x9pna .pd7lwpr",
+  showOriginalContainer: ".ctix623",
 } as const;
 
 const INJECTED_ATTR = "data-revimo-injected-trip";
@@ -59,6 +60,37 @@ function extractReviewText(card: Element): string | null {
     return lines.length > 0 ? lines.join("\n") : null;
   } catch {
     return null;
+  }
+}
+
+function getShowOriginalTrigger(card: Element): HTMLElement | null {
+  const container = card.querySelector(SELECTORS.showOriginalContainer);
+  if (!(container instanceof HTMLElement)) return null;
+
+  const text = cleanText(container.textContent)?.toLowerCase() ?? "";
+  if (text.includes("show original") || text.includes("hiển thị bản gốc")) {
+    return container;
+  }
+
+  return null;
+}
+
+async function ensureOriginalReviewText(card: Element): Promise<void> {
+  try {
+    const trigger = getShowOriginalTrigger(card);
+    if (!trigger) return;
+
+    const before = extractReviewText(card);
+    trigger.click();
+
+    // Wait until review text switches.
+    for (let i = 0; i < 10; i++) {
+      await new Promise((resolve) => setTimeout(resolve, 150));
+      const after = extractReviewText(card);
+      if (after && after !== before) return;
+    }
+  } catch {
+    // If switching fails, continue with currently visible text.
   }
 }
 
@@ -219,7 +251,8 @@ function debugReviewDate(card: Element): Record<string, unknown> {
   };
 }
 
-function extractReviewData(card: Element): RevimoInput {
+async function extractReviewData(card: Element): Promise<RevimoInput> {
+  await ensureOriginalReviewText(card);
   return {
     ota: "Trip.com",
     reviewText: extractReviewText(card),
@@ -263,7 +296,7 @@ function injectButton(card: Element): void {
 
   const btn = createButton();
   btn.addEventListener("click", async () => {
-    const data = extractReviewData(card);
+    const data = await extractReviewData(card);
     await chrome.storage.local.set({ revimoInput: data });
     chrome.runtime.sendMessage({ type: "OPEN_REVIMO_TAB" });
   });
