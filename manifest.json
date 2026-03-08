@@ -27,6 +27,13 @@
       "run_at": "document_idle"
     },
     {
+      "matches": [
+        "https://apps.expediapartnercentral.com/supply/reviews/post-stay-reviews*"
+      ],
+      "js": ["content/expedia.js"],
+      "run_at": "document_idle"
+    },
+    {
       "matches": ["http://localhost:3000/*"],
       "js": ["content/revimo.js"],
       "run_at": "document_idle"
