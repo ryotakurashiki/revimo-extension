@@ -1,0 +1,20 @@
+import { defineConfig } from "vite";
+import { resolve } from "path";
+
+export default defineConfig({
+  build: {
+    outDir: "dist",
+    rollupOptions: {
+      input: {
+        "content/booking": resolve(__dirname, "src/content/booking.ts"),
+        "background/service-worker": resolve(
+          __dirname,
+          "src/background/service-worker.ts"
+        ),
+      },
+      output: {
+        entryFileNames: "[name].js",
+      },
+    },
+  },
+});

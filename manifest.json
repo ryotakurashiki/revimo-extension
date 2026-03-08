@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "Revimo Extension",
+  "version": "1.0.0",
+  "description": "Generate replies for Booking.com reviews with Revimo",
+  "permissions": ["storage", "tabs"],
+  "background": {
+    "service_worker": "background/service-worker.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://admin.booking.com/hotel/hoteladmin/extranet_ng/manage/reviews.html*"
+      ],
+      "js": ["content/booking.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "revimo-extension",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "vite build && cp manifest.json dist/",
+    "dev": "vite build --watch"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.0.291",
+    "typescript": "^5.7.3",
+    "vite": "^6.2.0"
+  }
+}
