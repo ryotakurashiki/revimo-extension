@@ -84,13 +84,61 @@ function extractDate(card: Element): string | null {
     if (!text) return null;
 
     // ベトナム語フォーマット: "8 tháng 3 2026" → "2026-03-08"
-    const match = text.match(/(\d{1,2})\s+tháng\s+(\d{1,2})\s+(\d{4})/);
-    if (match) {
-      const day = match[1].padStart(2, "0");
-      const month = match[2].padStart(2, "0");
-      const year = match[3];
+    const vn = text.match(/(\d{1,2})\s+tháng\s+(\d{1,2})\s+(\d{4})/i);
+    if (vn) {
+      const day = vn[1].padStart(2, "0");
+      const month = vn[2].padStart(2, "0");
+      const year = vn[3];
       return `${year}-${month}-${day}`;
     }
+
+    // 英語フォーマット: "Feb 21, 2026" / "February 21, 2026"
+    const enMonthMap: Record<string, string> = {
+      jan: "01",
+      january: "01",
+      feb: "02",
+      february: "02",
+      mar: "03",
+      march: "03",
+      apr: "04",
+      april: "04",
+      may: "05",
+      jun: "06",
+      june: "06",
+      jul: "07",
+      july: "07",
+      aug: "08",
+      august: "08",
+      sep: "09",
+      sept: "09",
+      september: "09",
+      oct: "10",
+      october: "10",
+      nov: "11",
+      november: "11",
+      dec: "12",
+      december: "12",
+    };
+
+    const en = text.match(/^([A-Za-z]{3,9})\s+(\d{1,2}),\s*(\d{4})$/);
+    if (en) {
+      const month = enMonthMap[en[1].toLowerCase()];
+      if (!month) return null;
+      const day = en[2].padStart(2, "0");
+      const year = en[3];
+      return `${year}-${month}-${day}`;
+    }
+
+    // 追加フォールバック: "21 Feb 2026" / "21 February 2026"
+    const enAlt = text.match(/^(\d{1,2})\s+([A-Za-z]{3,9})\s+(\d{4})$/);
+    if (enAlt) {
+      const month = enMonthMap[enAlt[2].toLowerCase()];
+      if (!month) return null;
+      const day = enAlt[1].padStart(2, "0");
+      const year = enAlt[3];
+      return `${year}-${month}-${day}`;
+    }
+
     return null;
   } catch {
     return null;
@@ -99,22 +147,22 @@ function extractDate(card: Element): string | null {
 
 function extractReviewText(card: Element): string | null {
   try {
-    const parts: string[] = [];
+    const sections: string[] = [];
 
     const title = card.querySelector(SELECTORS.reviewTitle)?.textContent?.trim();
-    if (title) parts.push(title);
+    if (title) sections.push(title);
 
     const positive = card
       .querySelector(SELECTORS.positiveText)
       ?.textContent?.trim();
-    if (positive) parts.push(positive);
+    if (positive) sections.push(`[positive] ${positive}`);
 
     const negative = card
       .querySelector(SELECTORS.negativeText)
       ?.textContent?.trim();
-    if (negative) parts.push(negative);
+    if (negative) sections.push(`[negative] ${negative}`);
 
-    return parts.length > 0 ? parts.join("\n") : null;
+    return sections.length > 0 ? sections.join("\n") : null;
   } catch {
     return null;
   }
