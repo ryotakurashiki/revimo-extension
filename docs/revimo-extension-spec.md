@@ -92,6 +92,7 @@ DOM構造はBooking.comのアップデートで変わる可能性があるため
 - セレクタは定数としてまとめて管理（変更時に1箇所だけ修正できるように）
 - 各フィールドの抽出は個別のtry-catchで囲い、1つ失敗しても他のフィールドに影響しない
 - 取得できなかったフィールドはnullとしてRevimoに渡す（Revimo側で空欄表示）
+- 参考HTMLは `docs/examples/expamle-booking.html` を使用する
 
 実装時はClaude Codeに実際のDOMを渡してセレクタを特定する。
 
