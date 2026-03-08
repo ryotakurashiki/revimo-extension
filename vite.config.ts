@@ -8,6 +8,7 @@ export default defineConfig({
       input: {
         "content/booking": resolve(__dirname, "src/content/booking.ts"),
         "content/agoda": resolve(__dirname, "src/content/agoda.ts"),
+        "content/trip": resolve(__dirname, "src/content/trip.ts"),
         "content/revimo": resolve(__dirname, "src/content/revimo.ts"),
         "background/service-worker": resolve(
           __dirname,

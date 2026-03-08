@@ -22,6 +22,11 @@
       "run_at": "document_idle"
     },
     {
+      "matches": ["https://ebooking.ctrip.com/comment/commentList*"],
+      "js": ["content/trip.js"],
+      "run_at": "document_idle"
+    },
+    {
       "matches": ["http://localhost:3000/*"],
       "js": ["content/revimo.js"],
       "run_at": "document_idle"
