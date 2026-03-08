@@ -55,9 +55,10 @@ popup は不要。
    - ota（固定値 "Booking.com"）
 5. chrome.storage.localに保存
 6. RevimoのURLを新規タブで自動オープン
-7. Revimo側がページロード時にchrome.storage.localを確認
-8. データがあればGenerate Replyタブをアクティブにしてstateにセット
-9. chrome.storage.localから削除
+7. Revimo側content scriptがページロード時にchrome.storage.localを確認
+8. データがあれば sessionStorage に `revimoInput` を保存
+9. `window.dispatchEvent(new CustomEvent("revimo:input", ...))` でRevimoアプリに通知
+10. chrome.storage.localから `revimoInput` を削除
 ```
 
 ---
@@ -115,19 +116,29 @@ interface RevimoInput {
 
 ## Revimo側の改修（revimo-appに追加）
 
-Generate Replyタブのページロード時に以下を追加：
+Revimo側は、拡張機能のcontent scriptがブリッジとして動作する。
+revimo-app本体は以下2経路で入力データを受け取ること。
+
+- 初期読み込み時：`sessionStorage.getItem("revimoInput")`
+- 追加入力通知時：`window` の `"revimo:input"` イベント
+
+拡張機能側（Revimoページ上で動く content script）は以下を実行する：
 
 ```typescript
-// chrome.storage.localからデータを読み取ってstateにセット
-// 拡張機能がインストールされていない場合はスキップ
-if (typeof chrome !== "undefined" && chrome.storage) {
-  chrome.storage.local.get("revimoInput", (result) => {
-    if (result.revimoInput) {
-      // 各フィールドをstateにセット
-      chrome.storage.local.remove("revimoInput");
-    }
-  });
-}
+chrome.storage.local.get("revimoInput", (result) => {
+  if (!result.revimoInput) return;
+
+  // Reactマウント前でも拾えるように保持
+  sessionStorage.setItem("revimoInput", JSON.stringify(result.revimoInput));
+
+  // すでに起動済みの画面にも通知
+  window.dispatchEvent(
+    new CustomEvent("revimo:input", { detail: result.revimoInput })
+  );
+
+  // 一度取り込んだデータは削除
+  chrome.storage.local.remove("revimoInput");
+});
 ```
 
 ---

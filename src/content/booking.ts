@@ -1,3 +1,5 @@
+import { REVIMO_URL } from "../constants";
+
 // -----------------------------------------------------------------------
 // Selectors - DOM変更時はここだけ修正する
 // -----------------------------------------------------------------------
@@ -13,9 +15,6 @@ const SELECTORS = {
     '[data-test-id="negative-text"] .gr-review-card__comment-text span',
   replyButton: ".bui-button--secondary",
 } as const;
-
-// TODO: Revimoアプリの実際のURLに変更する
-const REVIMO_URL = "http://localhost:3000/generate";
 
 const INJECTED_ATTR = "data-revimo-injected";
 
