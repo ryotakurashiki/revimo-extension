@@ -10,6 +10,7 @@
 
 - Booking.com
 - Agoda
+- Trip.com
 - 他OTAは今後追加予定
 
 ---
@@ -30,6 +31,7 @@ revimo-extension/
     content/
       booking.ts       Booking.com用 ボタン注入・DOM抽出スクリプト
       agoda.ts         Agoda用 ボタン注入・DOM抽出スクリプト
+      trip.ts          Trip.com用 ボタン注入・DOM抽出スクリプト
     background/
       service-worker.ts  タブ操作・storage管理
   manifest.json
@@ -115,6 +117,26 @@ Agodaでは `data-testid` を優先して抽出する。
 
 - 参考HTMLは `docs/examples/agoda-en.html` と `docs/examples/agoda-vn.html` を使用する
 
+### Trip.com抽出仕様
+
+Trip.comではカード単位のDOMから抽出する。レビュー本文は原文優先で取得する。
+
+| フィールド | 取得元 | 備考 |
+|---|---|---|
+| ota | 固定値 | "Trip.com" |
+| reviewText | レビュー本文DOM | 抽出前に `Show original` / `Hiển thị bản gốc` を自動実行し、原文表示へ切替を試みる |
+| rating | 総合スコアDOM | 文字列を数値化（小数対応） |
+| guestName | ユーザー名DOM | 取得できない場合はnull |
+| nationality | - | 現在は取得元が安定しないためnull |
+| roomType | 部屋タイプDOM | 取得できない場合はnull |
+| nights | - | 現在は取得元が安定しないためnull |
+| reviewDate | 投稿日DOM | EN/VN表記を `YYYY-MM-DD` に変換 |
+
+- reviewDateは以下フォーマットを想定して変換する
+  - EN: `Posted on: 15:43:36, Feb 1, 2026`
+  - VN: `Đăng vào: 12:06:22, 8 thg 3, 2026`
+- 参考HTMLは `docs/examples/trip-en.html` と `docs/examples/trip-vn.html` を使用する
+
 ---
 
 ## chrome.storage.localのデータ構造
@@ -166,7 +188,6 @@ chrome.storage.local.get("revimoInput", (result) => {
 ## 今後の拡張
 
 - Expedia対応
-- Trip.com対応
 - Google Map対応
 
 OTAごとにcontent scriptを追加する構成のため、拡張は容易。
