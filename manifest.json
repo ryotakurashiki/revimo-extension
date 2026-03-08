@@ -17,6 +17,11 @@
       "run_at": "document_idle"
     },
     {
+      "matches": ["https://ycs.agoda.com/mldc/*/app/setting/review/*"],
+      "js": ["content/agoda.js"],
+      "run_at": "document_idle"
+    },
+    {
       "matches": ["http://localhost:3000/*"],
       "js": ["content/revimo.js"],
       "run_at": "document_idle"

@@ -7,6 +7,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         "content/booking": resolve(__dirname, "src/content/booking.ts"),
+        "content/agoda": resolve(__dirname, "src/content/agoda.ts"),
         "content/revimo": resolve(__dirname, "src/content/revimo.ts"),
         "background/service-worker": resolve(
           __dirname,
