@@ -2,13 +2,14 @@
 
 ## 概要
 
-Booking.comの口コミ管理画面の各口コミカードに「Generate Reply with Revimo」ボタンを注入し、押下時に口コミ情報を抽出してRevimoのGenerate Replyタブに自動入力するChrome拡張機能。
+対象OTAの口コミ管理画面の各口コミカードに「Generate Reply with Revimo」ボタンを注入し、押下時に口コミ情報を抽出してRevimoのGenerate Replyタブに自動入力するChrome拡張機能。
 
 ---
 
 ## 対象OTA
 
-- Booking.com（第一弾）
+- Booking.com
+- Agoda
 - 他OTAは今後追加予定
 
 ---
@@ -28,6 +29,7 @@ revimo-extension/
   src/
     content/
       booking.ts       Booking.com用 ボタン注入・DOM抽出スクリプト
+      agoda.ts         Agoda用 ボタン注入・DOM抽出スクリプト
     background/
       service-worker.ts  タブ操作・storage管理
   manifest.json
@@ -41,7 +43,7 @@ popup は不要。
 ## フロー
 
 ```
-1. スタッフがBooking.comの口コミ管理画面を開く
+1. スタッフが対象OTAの口コミ管理画面を開く
 2. content scriptが口コミカードに「Generate Reply with Revimo」ボタンを注入
 3. スタッフがボタンを押す
 4. そのカード内のDOMから以下を抽出：
@@ -52,7 +54,7 @@ popup は不要。
    - roomType
    - nights
    - reviewDate
-   - ota（固定値 "Booking.com"）
+   - ota（固定値。対応OTA一覧を参照）
 5. chrome.storage.localに保存
 6. RevimoのURLを新規タブで自動オープン
 7. Revimo側content scriptがページロード時にchrome.storage.localを確認
@@ -95,6 +97,23 @@ DOM構造はBooking.comのアップデートで変わる可能性があるため
 - 参考HTMLは `docs/examples/expamle-booking.html` を使用する
 
 実装時はClaude Codeに実際のDOMを渡してセレクタを特定する。
+
+### Agoda抽出仕様
+
+Agodaでは `data-testid` を優先して抽出する。
+
+| フィールド | 取得元 | 備考 |
+|---|---|---|
+| ota | 固定値 | "Agoda" |
+| reviewText | `review-title` + `review-text` | どちらか欠ける場合は取得できた方のみ |
+| rating | `review-score` | 文字列を数値化（小数対応） |
+| guestName | `reviewer-name` | 取得できない場合はnull |
+| nationality | `reviewer-country-name` | 取得できない場合はnull |
+| roomType | `room-type` | 取得できない場合はnull |
+| nights | `length-of-stay` | 括弧内の数値を抽出（`night` / `đêm`） |
+| reviewDate | 操作日 | Agoda画面から投稿日（日付）を安定取得できないため、ボタン押下日の `YYYY-MM-DD` を設定 |
+
+- 参考HTMLは `docs/examples/agoda-en.html` と `docs/examples/agoda-vn.html` を使用する
 
 ---
 
@@ -146,7 +165,6 @@ chrome.storage.local.get("revimoInput", (result) => {
 
 ## 今後の拡張
 
-- Agoda対応
 - Expedia対応
 - Trip.com対応
 - Google Map対応
