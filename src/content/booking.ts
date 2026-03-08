@@ -13,6 +13,9 @@ const SELECTORS = {
     '[data-test-id="positive-text"] .gr-review-card__comment-text span',
   negativeText:
     '[data-test-id="negative-text"] .gr-review-card__comment-text span',
+  translationDone: '[data-test-id="translation-done"]',
+  translationToggleButton:
+    '[data-test-id="translation-done"] button.bui-link--primary',
   replyButton: ".bui-button--secondary",
 } as const;
 
@@ -117,7 +120,30 @@ function extractReviewText(card: Element): string | null {
   }
 }
 
-function extractReviewData(card: Element): RevimoInput {
+async function ensureOriginalReviewText(card: Element): Promise<void> {
+  try {
+    const wrapper = card.querySelector(SELECTORS.translationDone);
+    if (!wrapper) return;
+
+    const button = card.querySelector(SELECTORS.translationToggleButton);
+    if (!(button instanceof HTMLElement)) return;
+
+    const before = extractReviewText(card);
+    button.click();
+
+    // 翻訳文から原文への切り替えを少し待つ
+    for (let i = 0; i < 10; i++) {
+      await new Promise((resolve) => setTimeout(resolve, 150));
+      const after = extractReviewText(card);
+      if (after && after !== before) return;
+    }
+  } catch {
+    // 切り替え失敗時は既存表示テキストで続行
+  }
+}
+
+async function extractReviewData(card: Element): Promise<RevimoInput> {
+  await ensureOriginalReviewText(card);
   const { guestName, nationality } = extractGuestAndNationality(card);
   return {
     ota: "Booking.com",
@@ -167,7 +193,7 @@ function injectButton(card: Element): void {
   const btn = createButton();
 
   btn.addEventListener("click", async () => {
-    const data = extractReviewData(card);
+    const data = await extractReviewData(card);
     await chrome.storage.local.set({ revimoInput: data });
     chrome.runtime.sendMessage({ type: "OPEN_REVIMO_TAB" });
   });
