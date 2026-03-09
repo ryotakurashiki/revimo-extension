@@ -12,6 +12,7 @@
 - Agoda
 - Trip.com
 - Expedia
+- Google Map
 - 他OTAは今後追加予定
 
 ---
@@ -34,6 +35,7 @@ revimo-extension/
       agoda.ts         Agoda用 ボタン注入・DOM抽出スクリプト
       trip.ts          Trip.com用 ボタン注入・DOM抽出スクリプト
       expedia.ts       Expedia用 ボタン注入・DOM抽出スクリプト
+      google.ts        Google Map用 ボタン注入・DOM抽出スクリプト
     background/
       service-worker.ts  タブ操作・storage管理
   manifest.json
@@ -160,6 +162,30 @@ Expediaではカード単位のDOMから抽出する。
 - 動作対象URL: `https://apps.expediapartnercentral.com/supply/reviews/post-stay-reviews*`
 - 参考HTMLは `docs/examples/expedia-en.html` と `docs/examples/expedia-vn.html` を使用する
 
+### Google Map抽出仕様
+
+Google Mapではレビュー一覧のiframe内DOMからカード単位で抽出する。
+`www.google.com/search?` ページ内で「Read reviews」を押したときに動的表示される iframe を対象とする。
+
+| フィールド | 取得元 | 備考 |
+|---|---|---|
+| ota | 固定値 | "Google Map" |
+| reviewText | `PBWx0c`（全文）優先 | 取得できない場合は `lvvS4b`（省略表示）を使用 |
+| rating | `aria-label` | Googleは5点満点のため、抽出値を2倍して10点満点換算で保存 |
+| guestName | レビュアー名DOM | 取得できない場合はnull |
+| nationality | - | 現在は取得元が安定しないためnull |
+| roomType | - | 現在は取得元が安定しないためnull |
+| nights | - | 現在は取得元が安定しないためnull |
+| reviewDate | 投稿日DOM | 絶対日付/相対日付を `YYYY-MM-DD` に変換 |
+
+- 動作対象URL: `https://www.google.com/local/business/*/customers/reviews*`（iframe内）
+- reviewDateは以下フォーマットを想定して変換する
+  - EN絶対日付: `5 Dec 2024`, `Dec 5, 2024`
+  - VN絶対日付: `5 thg 12, 2024`
+  - EN相対日付: `x days ago`, `x weeks ago`, `x months ago`, `x years ago`
+  - VN相対日付: `x ngày trước`, `x tuần trước`, `x tháng trước`, `x năm trước`
+- 参考HTMLは `docs/examples/google-search-en.html` と `docs/examples/google-search-vn.html` を使用する
+
 ---
 
 ## chrome.storage.localのデータ構造
@@ -210,6 +236,6 @@ chrome.storage.local.get("revimoInput", (result) => {
 
 ## 今後の拡張
 
-- Google Map対応
+- （必要に応じて）追加OTA対応
 
 OTAごとにcontent scriptを追加する構成のため、拡張は容易。
