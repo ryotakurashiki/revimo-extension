@@ -268,7 +268,7 @@ async function extractReviewData(card: Element): Promise<RevimoInput> {
 function createButton(): HTMLButtonElement {
   const btn = document.createElement("button");
   btn.type = "button";
-  btn.textContent = "Generate Reply with Revimo";
+  btn.textContent = "Reply with Revimo";
   btn.style.cssText = `
     background-color: #6366f1;
     color: #ffffff;
