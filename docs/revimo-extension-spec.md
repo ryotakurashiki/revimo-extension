@@ -11,6 +11,7 @@
 - Booking.com
 - Agoda
 - Trip.com
+- Expedia
 - 他OTAは今後追加予定
 
 ---
@@ -32,6 +33,7 @@ revimo-extension/
       booking.ts       Booking.com用 ボタン注入・DOM抽出スクリプト
       agoda.ts         Agoda用 ボタン注入・DOM抽出スクリプト
       trip.ts          Trip.com用 ボタン注入・DOM抽出スクリプト
+      expedia.ts       Expedia用 ボタン注入・DOM抽出スクリプト
     background/
       service-worker.ts  タブ操作・storage管理
   manifest.json
@@ -137,6 +139,27 @@ Trip.comではカード単位のDOMから抽出する。レビュー本文は原
   - VN: `Đăng vào: 12:06:22, 8 thg 3, 2026`
 - 参考HTMLは `docs/examples/trip-en.html` と `docs/examples/trip-vn.html` を使用する
 
+### Expedia抽出仕様
+
+Expediaではカード単位のDOMから抽出する。
+
+| フィールド | 取得元 | 備考 |
+|---|---|---|
+| ota | 固定値 | "Expedia" |
+| reviewText | `uitk-expando-peek` 内本文DOM | 取得できない場合はnull |
+| rating | `x/10` 形式のスコアDOM | 数値化して保存 |
+| guestName | カード先頭のゲスト名DOM | 取得できない場合はnull |
+| nationality | - | 現在は取得元が安定しないためnull |
+| roomType | - | 現在は取得元が安定しないためnull |
+| nights | 滞在期間DOM | EN/VNの滞在レンジから泊数を計算 |
+| reviewDate | 投稿日DOM | EN/VN表記を `YYYY-MM-DD` に変換 |
+
+- reviewDateは以下フォーマットを想定して変換する
+  - EN: `Posted Feb 22, 2026`
+  - VN: `Gửi vào Jul 12, 2025`
+- 動作対象URL: `https://apps.expediapartnercentral.com/supply/reviews/post-stay-reviews*`
+- 参考HTMLは `docs/examples/expedia-en.html` と `docs/examples/expedia-vn.html` を使用する
+
 ---
 
 ## chrome.storage.localのデータ構造
@@ -187,7 +210,6 @@ chrome.storage.local.get("revimoInput", (result) => {
 
 ## 今後の拡張
 
-- Expedia対応
 - Google Map対応
 
 OTAごとにcontent scriptを追加する構成のため、拡張は容易。
