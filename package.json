@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "build": "vite build && cp manifest.json dist/",
+    "build": "vite build && cp manifest.json dist/ && cp -R assets dist/",
     "dev": "vite build --watch"
   },
   "devDependencies": {

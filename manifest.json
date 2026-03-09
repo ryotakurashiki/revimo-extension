@@ -3,6 +3,18 @@
   "name": "Revimo Extension",
   "version": "1.0.0",
   "description": "Generate replies for Booking.com reviews with Revimo",
+  "icons": {
+    "16": "assets/icons/icon16.png",
+    "48": "assets/icons/icon48.png",
+    "128": "assets/icons/icon128.png"
+  },
+  "action": {
+    "default_icon": {
+      "16": "assets/icons/icon16.png",
+      "48": "assets/icons/icon48.png",
+      "128": "assets/icons/icon128.png"
+    }
+  },
   "permissions": ["storage", "tabs"],
   "background": {
     "service_worker": "background/service-worker.js",
